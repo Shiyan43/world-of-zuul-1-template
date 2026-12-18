@@ -12,11 +12,12 @@
  * @version 1.0
  */
 package cn.edu.whut.sept.zuul;
-
+import java.util.Stack;
 public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    private Stack<Room> roomHistory;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -25,6 +26,7 @@ public class Game
     {
         createRooms();
         parser = new Parser();
+        roomHistory = new Stack<>();
     }
 
     /**
@@ -110,6 +112,9 @@ public class Game
         else if(commandWord.equals("look")) {
             System.out.println(currentRoom.getLongDescription());
         }
+        else if(commandWord.equals("back")) {
+            backRoom();
+        }
         else if (commandWord.equals("go")) {
             goRoom(command);
         }
@@ -156,6 +161,7 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            roomHistory.push(currentRoom);
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
@@ -165,6 +171,19 @@ public class Game
      * 执行Quit指令，用户退出游戏。如果用户在命令中输入了其他参数，则进一步询问用户是否真的退出.
      * @return 如果游戏需要退出则返回true，否则返回false.
      */
+    /**
+     * 执行back指令，返回上一个访问过的房间。
+     */
+    private void backRoom()
+    {
+        if(roomHistory.empty()) {
+            System.out.println("You cannot go back!");
+        }
+        else {
+            currentRoom = roomHistory.pop();
+            System.out.println(currentRoom.getLongDescription());
+        }
+    }
     private boolean quit(Command command)
     {
         if(command.hasSecondWord()) {
