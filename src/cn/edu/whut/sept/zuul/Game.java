@@ -107,6 +107,9 @@ public class Game
         if (commandWord.equals("help")) {
             printHelp();
         }
+        else if(commandWord.equals("look")) {
+            System.out.println(currentRoom.getLongDescription());
+        }
         else if (commandWord.equals("go")) {
             goRoom(command);
         }

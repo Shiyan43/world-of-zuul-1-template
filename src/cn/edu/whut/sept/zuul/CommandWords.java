@@ -3,9 +3,8 @@ package cn.edu.whut.sept.zuul;
 public class CommandWords
 {
     private static final String[] validCommands = {
-            "go", "quit", "help"
+            "go", "quit", "help", "look"
     };
-
     public CommandWords()
     {
         // nothing to do at the moment...
@@ -27,4 +26,5 @@ public class CommandWords
         }
         System.out.println();
     }
+
 }
