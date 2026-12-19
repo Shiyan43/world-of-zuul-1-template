@@ -13,11 +13,13 @@
  */
 package cn.edu.whut.sept.zuul;
 import java.util.Stack;
+import java.util.ArrayList;
 public class Game
 {
     private Parser parser;
     private Room currentRoom;
     private Stack<Room> roomHistory;
+    private ArrayList<Item> inventory;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -27,6 +29,7 @@ public class Game
         createRooms();
         parser = new Parser();
         roomHistory = new Stack<>();
+        inventory = new ArrayList<>();
     }
 
     /**
@@ -42,7 +45,12 @@ public class Game
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
-
+        // create items
+        outside.addItem(new Item("map", "A map of the university.", 0.1));
+        theater.addItem(new Item("book", "A book about computer science.", 0.5));
+        pub.addItem(new Item("bottle", "An empty glass bottle.", 0.3));
+        lab.addItem(new Item("key", "A small key for the laboratory.", 0.2));
+        office.addItem(new Item("notebook", "A notebook with some notes.", 0.4));
         // initialise room exits
         outside.setExit("east", theater);
         outside.setExit("south", lab);
@@ -111,9 +119,29 @@ public class Game
         }
         else if(commandWord.equals("look")) {
             System.out.println(currentRoom.getLongDescription());
+            System.out.println(currentRoom.getItemDescription());
         }
         else if(commandWord.equals("back")) {
             backRoom();
+        }
+        else if(commandWord.equals("take")) {
+            if(!command.hasSecondWord()) {
+                System.out.println("Take what?");
+            }
+            else {
+                takeItem(command.getSecondWord());
+            }
+        }
+        else if(commandWord.equals("inventory")) {
+            showInventory();
+        }
+        else if(commandWord.equals("drop")) {
+            if(!command.hasSecondWord()) {
+                System.out.println("Drop what?");
+            }
+            else {
+                dropItem(command.getSecondWord());
+            }
         }
         else if (commandWord.equals("go")) {
             goRoom(command);
@@ -182,6 +210,67 @@ public class Game
         else {
             currentRoom = roomHistory.pop();
             System.out.println(currentRoom.getLongDescription());
+        }
+    }
+    /**
+     * 从当前房间拾取物品并放入背包。
+     *
+     * @param itemName 要拾取的物品名称
+     */
+    private void takeItem(String itemName)
+    {
+        Item item = currentRoom.getItem(itemName);
+
+        if(item == null) {
+            System.out.println("There is no such item here!");
+        }
+        else {
+            inventory.add(item);
+            currentRoom.removeItem(item);
+            System.out.println("You picked up: " + item.getName());
+        }
+    }
+    /**
+     * 将背包中的物品丢弃到当前房间。
+     *
+     * @param itemName 要丢弃的物品名称
+     */
+    private void dropItem(String itemName)
+    {
+        Item item = null;
+
+        for(Item currentItem : inventory) {
+            if(currentItem.getName().equalsIgnoreCase(itemName)) {
+                item = currentItem;
+                break;
+            }
+        }
+
+        if(item == null) {
+            System.out.println("You do not have this item!");
+        }
+        else {
+            inventory.remove(item);
+            currentRoom.addItem(item);
+            System.out.println("You dropped: " + item.getName());
+        }
+    }
+    /**
+     * 显示玩家背包中的所有物品。
+     */
+    private void showInventory()
+    {
+        if(inventory.isEmpty()) {
+            System.out.println("Your inventory is empty.");
+        }
+        else {
+            System.out.println("Your inventory:");
+
+            for(Item item : inventory) {
+                System.out.println("- " + item.getName()
+                        + ": " + item.getDescription()
+                        + " (Weight: " + item.getWeight() + ")");
+            }
         }
     }
     private boolean quit(Command command)
