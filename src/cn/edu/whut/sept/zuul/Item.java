@@ -1,3 +1,4 @@
+
 package cn.edu.whut.sept.zuul;
 
 /**
@@ -5,8 +6,13 @@ package cn.edu.whut.sept.zuul;
  */
 public class Item
 {
+    /** 物品名称。 */
     private String name;
+
+    /** 物品描述。 */
     private String description;
+
+    /** 物品重量。 */
     private double weight;
 
     /**
@@ -25,6 +31,8 @@ public class Item
 
     /**
      * 获取物品名称。
+     *
+     * @return 物品名称
      */
     public String getName()
     {
@@ -33,6 +41,8 @@ public class Item
 
     /**
      * 获取物品描述。
+     *
+     * @return 物品描述
      */
     public String getDescription()
     {
@@ -41,6 +51,8 @@ public class Item
 
     /**
      * 获取物品重量。
+     *
+     * @return 物品重量
      */
     public double getWeight()
     {

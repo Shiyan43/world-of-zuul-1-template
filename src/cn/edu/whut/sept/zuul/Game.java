@@ -1,28 +1,38 @@
-/**
- * 该类是“World-of-Zuul”应用程序的主类。
- * 《World of Zuul》是一款简单的文本冒险游戏。用户可以在一些房间组成的迷宫中探险。
- * 你们可以通过扩展该游戏的功能使它更有趣!.
- *
- * 如果想开始执行这个游戏，用户需要创建Game类的一个实例并调用“play”方法。
- *
- * Game类的实例将创建并初始化所有其他类:它创建所有房间，并将它们连接成迷宫；它创建解析器
- * 接收用户输入，并将用户输入转换成命令后开始运行游戏。
- *
- * @author  Michael Kölling and David J. Barnes
- * @version 1.0
- */
+
 package cn.edu.whut.sept.zuul;
+
 import java.util.Stack;
 import java.util.ArrayList;
+
+/**
+ * 该类是 World of Zuul 游戏的主控制类。
+ * <p>
+ * World of Zuul 是一款简单的文本冒险游戏，玩家可以在由多个房间组成的迷宫中探险。
+ * Game 类负责创建和初始化游戏中的房间、解析器以及玩家背包，
+ * 并控制游戏的运行过程。
+ * </p>
+ *
+ * <p>启动游戏时，需要创建 Game 类的实例并调用 play() 方法。</p>
+ *
+ * @author Michael Kölling and David J. Barnes
+ * @version 1.0
+ */
 public class Game
 {
+    /** 用于读取和解析用户输入的命令。 */
     private Parser parser;
+
+    /** 表示玩家当前所在的房间。 */
     private Room currentRoom;
+
+    /** 用于保存玩家之前访问过的房间，以便执行返回操作。 */
     private Stack<Room> roomHistory;
+
+    /** 用于保存玩家拾取的所有物品。 */
     private ArrayList<Item> inventory;
 
     /**
-     * 创建游戏并初始化内部数据和解析器.
+     * 创建游戏并初始化内部数据和解析器。
      */
     public Game()
     {
@@ -33,7 +43,8 @@ public class Game
     }
 
     /**
-     * 创建所有房间对象并连接其出口用以构建迷宫.
+     * 创建所有房间对象，并设置房间之间的出口，
+     * 同时为各个房间添加初始物品。
      */
     private void createRooms()
     {
@@ -45,12 +56,14 @@ public class Game
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
+
         // create items
         outside.addItem(new Item("map", "A map of the university.", 0.1));
         theater.addItem(new Item("book", "A book about computer science.", 0.5));
         pub.addItem(new Item("bottle", "An empty glass bottle.", 0.3));
         lab.addItem(new Item("key", "A small key for the laboratory.", 0.2));
         office.addItem(new Item("notebook", "A notebook with some notes.", 0.4));
+
         // initialise room exits
         outside.setExit("east", theater);
         outside.setExit("south", lab);
@@ -69,13 +82,16 @@ public class Game
     }
 
     /**
-     *  游戏主控循环，直到用户输入退出命令后结束整个程序.
+     * 启动游戏并执行主循环。
+     * 游戏会持续读取和执行用户输入的命令，
+     * 直到用户输入退出命令。
      */
     public void play()
     {
         printWelcome();
 
-        // Enter the main command loop.  Here we repeatedly read commands and
+        // Enter the main command loop.
+        // Here we repeatedly read commands and
         // execute them until the game is over.
 
         boolean finished = false;
@@ -87,7 +103,7 @@ public class Game
     }
 
     /**
-     * 向用户输出欢迎信息.
+     * 向用户输出游戏欢迎信息和初始房间描述。
      */
     private void printWelcome()
     {
@@ -100,9 +116,10 @@ public class Game
     }
 
     /**
-     * 执行用户输入的游戏指令.
-     * @param command 待处理的游戏指令，由解析器从用户输入内容生成.
-     * @return 如果执行的是游戏结束指令，则返回true，否则返回false.
+     * 处理用户输入的游戏命令，并调用相应的方法执行命令。
+     *
+     * @param command 待处理的游戏命令
+     * @return 如果用户执行退出命令，则返回 true；否则返回 false
      */
     private boolean processCommand(Command command)
     {
@@ -153,11 +170,9 @@ public class Game
         return wantToQuit;
     }
 
-    // implementations of user commands:
-
     /**
-     * 执行help指令，在终端打印游戏帮助信息.
-     * 此处会输出游戏中用户可以输入的命令列表
+     * 执行 help 命令，在终端输出游戏帮助信息，
+     * 包括游戏的简单介绍和可使用的命令列表。
      */
     private void printHelp()
     {
@@ -169,8 +184,10 @@ public class Game
     }
 
     /**
-     * 执行go指令，向房间的指定方向出口移动，如果该出口连接了另一个房间，则会进入该房间，
-     * 否则打印输出错误提示信息.
+     * 执行 go 命令，根据指定方向进入相邻房间。
+     * 如果当前房间不存在对应方向的出口，则输出错误提示。
+     *
+     * @param command 用户输入的移动命令
      */
     private void goRoom(Command command)
     {
@@ -196,11 +213,8 @@ public class Game
     }
 
     /**
-     * 执行Quit指令，用户退出游戏。如果用户在命令中输入了其他参数，则进一步询问用户是否真的退出.
-     * @return 如果游戏需要退出则返回true，否则返回false.
-     */
-    /**
-     * 执行back指令，返回上一个访问过的房间。
+     * 返回玩家上一次访问的房间。
+     * 如果没有历史房间记录，则输出无法返回的提示。
      */
     private void backRoom()
     {
@@ -212,8 +226,10 @@ public class Game
             System.out.println(currentRoom.getLongDescription());
         }
     }
+
     /**
-     * 从当前房间拾取物品并放入背包。
+     * 从当前房间拾取指定物品，并将其放入玩家背包。
+     * 如果当前房间不存在该物品，则输出相应提示。
      *
      * @param itemName 要拾取的物品名称
      */
@@ -230,8 +246,10 @@ public class Game
             System.out.println("You picked up: " + item.getName());
         }
     }
+
     /**
-     * 将背包中的物品丢弃到当前房间。
+     * 将玩家背包中的指定物品丢弃到当前房间。
+     * 如果背包中不存在该物品，则输出相应提示。
      *
      * @param itemName 要丢弃的物品名称
      */
@@ -255,8 +273,11 @@ public class Game
             System.out.println("You dropped: " + item.getName());
         }
     }
+
     /**
      * 显示玩家背包中的所有物品。
+     * 如果背包为空，则输出背包为空的提示；
+     * 否则输出每件物品的名称、描述和重量。
      */
     private void showInventory()
     {
@@ -273,6 +294,14 @@ public class Game
             }
         }
     }
+
+    /**
+     * 执行 quit 命令，判断用户是否要退出游戏。
+     * 如果命令包含额外参数，则提示用户重新输入。
+     *
+     * @param command 用户输入的退出命令
+     * @return 如果用户确认退出游戏，则返回 true；否则返回 false
+     */
     private boolean quit(Command command)
     {
         if(command.hasSecondWord()) {
