@@ -168,6 +168,14 @@ public class Game
                 examineItem(command.getSecondWord());
             }
         }
+        else if(commandWord.equals("use")) {
+            if(!command.hasSecondWord()) {
+                System.out.println("Use what?");
+            }
+            else {
+                useItem(command.getSecondWord());
+            }
+        }
         else if (commandWord.equals("go")) {
             goRoom(command);
         }
@@ -331,6 +339,50 @@ public class Game
             System.out.println("Item: " + item.getName());
             System.out.println("Description: " + item.getDescription());
             System.out.println("Weight: " + item.getWeight());
+        }
+    }
+
+    /**
+     * 使用玩家背包中的指定物品。
+     *
+     * @param itemName 要使用的物品名称
+     */
+    private void useItem(String itemName)
+    {
+        Item item = null;
+
+        // 在背包中查找物品
+        for(Item inventoryItem : inventory) {
+            if(inventoryItem.getName().equalsIgnoreCase(itemName)) {
+                item = inventoryItem;
+                break;
+            }
+        }
+
+        // 如果背包中不存在该物品
+        if(item == null) {
+            System.out.println("You do not have this item!");
+            return;
+        }
+
+        // 根据物品名称执行不同的使用效果
+        if(item.getName().equalsIgnoreCase("map")) {
+            System.out.println("You look at the map and learn about the university.");
+        }
+        else if(item.getName().equalsIgnoreCase("book")) {
+            System.out.println("You read the book about computer science.");
+        }
+        else if(item.getName().equalsIgnoreCase("bottle")) {
+            System.out.println("You look inside the empty bottle.");
+        }
+        else if(item.getName().equalsIgnoreCase("key")) {
+            System.out.println("You hold the key. It may unlock something.");
+        }
+        else if(item.getName().equalsIgnoreCase("notebook")) {
+            System.out.println("You read the notes in the notebook.");
+        }
+        else {
+            System.out.println("You cannot use this item.");
         }
     }
 
