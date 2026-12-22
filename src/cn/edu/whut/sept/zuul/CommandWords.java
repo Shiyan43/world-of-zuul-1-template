@@ -13,7 +13,7 @@ public class CommandWords
     /** 游戏中允许用户输入的所有有效命令。 */
     private static final String[] validCommands = {
             "go", "quit", "help", "look", "back",
-            "take", "inventory", "drop"
+            "take", "inventory", "drop", "examine"
     };
 
     /**

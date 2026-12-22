@@ -160,6 +160,14 @@ public class Game
                 dropItem(command.getSecondWord());
             }
         }
+        else if(commandWord.equals("examine")) {
+            if(!command.hasSecondWord()) {
+                System.out.println("Examine what?");
+            }
+            else {
+                examineItem(command.getSecondWord());
+            }
+        }
         else if (commandWord.equals("go")) {
             goRoom(command);
         }
@@ -292,6 +300,37 @@ public class Game
                         + ": " + item.getDescription()
                         + " (Weight: " + item.getWeight() + ")");
             }
+        }
+    }
+
+    /**
+     * 查看指定物品的详细信息。
+     * 可以查看当前房间或背包中的物品。
+     *
+     * @param itemName 要查看的物品名称
+     */
+    private void examineItem(String itemName)
+    {
+        Item item = currentRoom.getItem(itemName);
+
+        // 如果当前房间没有该物品，则继续在背包中查找
+        if(item == null) {
+            for(Item inventoryItem : inventory) {
+                if(inventoryItem.getName().equalsIgnoreCase(itemName)) {
+                    item = inventoryItem;
+                    break;
+                }
+            }
+        }
+
+        // 输出物品详细信息
+        if(item == null) {
+            System.out.println("You cannot find that item!");
+        }
+        else {
+            System.out.println("Item: " + item.getName());
+            System.out.println("Description: " + item.getDescription());
+            System.out.println("Weight: " + item.getWeight());
         }
     }
 
