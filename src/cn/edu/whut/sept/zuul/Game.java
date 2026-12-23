@@ -5,6 +5,7 @@ import java.util.Stack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 /**
  * 该类是 World of Zuul 游戏的主控制类。
  * <p>
@@ -25,6 +26,11 @@ public class Game
 
     /** 表示玩家当前所在的房间。 */
     private Room currentRoom;
+    /** 游戏中的特殊传送房间。 */
+    private Room teleporterRoom;
+
+    /** 可供随机传送的普通房间列表。 */
+    private ArrayList<Room> teleportDestinations;
 
     /** 用于保存玩家之前访问过的房间，以便执行返回操作。 */
     private Stack<Room> roomHistory;
@@ -36,6 +42,8 @@ public class Game
      * 保存命令名称与对应命令处理器之间的映射关系。
      */
     private Map<String, CommandHandler> commandHandlers;
+    /** 用于随机选择传送目的地。 */
+    private Random random;
 
     /**
      * 获取当前所在的房间。
@@ -64,6 +72,7 @@ public class Game
         roomHistory = new Stack<>();
         inventory = new ArrayList<>();
         commandHandlers = new HashMap<>();
+        random = new Random();
         registerCommandHandlers();
     }
 
@@ -98,6 +107,14 @@ public class Game
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
 
+        // 设置随机传送的目的地，不包括传送房间本身。
+        teleportDestinations = new ArrayList<>();
+        teleportDestinations.add(outside);
+        teleportDestinations.add(theater);
+        teleportDestinations.add(pub);
+        teleportDestinations.add(lab);
+        teleportDestinations.add(office);
+        teleporterRoom = new Room("in a mysterious teleporter room");
         // create items
         outside.addItem(new Item("map", "A map of the university.", 0.1));
         theater.addItem(new Item("book", "A book about computer science.", 0.5));
@@ -109,7 +126,8 @@ public class Game
         outside.setExit("east", theater);
         outside.setExit("south", lab);
         outside.setExit("west", pub);
-
+        // 设置传送房间的入口
+        outside.setExit("north", teleporterRoom);
         theater.setExit("west", outside);
 
         pub.setExit("east", outside);
@@ -217,6 +235,15 @@ public class Game
         else {
             roomHistory.push(currentRoom);
             currentRoom = nextRoom;
+
+            // 如果进入特殊传送房间，则随机传送到一个普通房间。
+            if (currentRoom == teleporterRoom) {
+                currentRoom = teleportDestinations.get(
+                        random.nextInt(teleportDestinations.size())
+                );
+                System.out.println("A mysterious force transports you!");
+            }
+
             System.out.println(currentRoom.getLongDescription());
         }
     }
