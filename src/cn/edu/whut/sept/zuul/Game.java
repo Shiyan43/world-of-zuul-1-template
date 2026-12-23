@@ -3,7 +3,8 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.Stack;
 import java.util.ArrayList;
-
+import java.util.HashMap;
+import java.util.Map;
 /**
  * 该类是 World of Zuul 游戏的主控制类。
  * <p>
@@ -32,6 +33,28 @@ public class Game
     private ArrayList<Item> inventory;
 
     /**
+     * 保存命令名称与对应命令处理器之间的映射关系。
+     */
+    private Map<String, CommandHandler> commandHandlers;
+
+    /**
+     * 获取当前所在的房间。
+     *
+     * @return 当前房间
+     */
+    Room getCurrentRoom() {
+        return currentRoom;
+    }
+
+    /**
+     * 获取玩家的物品背包。
+     *
+     * @return 玩家背包
+     */
+    ArrayList<Item> getInventory() {
+        return new ArrayList<>(inventory);
+    }
+    /**
      * 创建游戏并初始化内部数据和解析器。
      */
     public Game()
@@ -40,6 +63,24 @@ public class Game
         parser = new Parser();
         roomHistory = new Stack<>();
         inventory = new ArrayList<>();
+        commandHandlers = new HashMap<>();
+        registerCommandHandlers();
+    }
+
+    /**
+     * 注册所有游戏命令及其对应的处理器。
+     */
+    private void registerCommandHandlers() {
+        commandHandlers.put("go", new GoHandler());
+        commandHandlers.put("quit", new QuitHandler());
+        commandHandlers.put("help", new HelpHandler());
+        commandHandlers.put("look", new LookHandler());
+        commandHandlers.put("back", new BackHandler());
+        commandHandlers.put("take", new TakeHandler());
+        commandHandlers.put("inventory", new InventoryHandler());
+        commandHandlers.put("drop", new DropHandler());
+        commandHandlers.put("examine", new ExamineHandler());
+        commandHandlers.put("use", new UseHandler());
     }
 
     /**
@@ -116,81 +157,33 @@ public class Game
     }
 
     /**
-     * 处理用户输入的游戏命令，并调用相应的方法执行命令。
+     * 根据命令名称查找对应的处理器，并执行命令。
      *
-     * @param command 待处理的游戏命令
-     * @return 如果用户执行退出命令，则返回 true；否则返回 false
+     * @param command 用户输入的命令
+     * @return 如果命令要求退出游戏则返回 true，否则返回 false
      */
-    private boolean processCommand(Command command)
-    {
-        boolean wantToQuit = false;
-
-        if(command.isUnknown()) {
+    private boolean processCommand(Command command) {
+        if (command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
         String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
+        CommandHandler handler = commandHandlers.get(commandWord);
+
+        if (handler == null) {
+            System.out.println("I don't know what you mean...");
+            return false;
         }
-        else if(commandWord.equals("look")) {
-            System.out.println(currentRoom.getLongDescription());
-            System.out.println(currentRoom.getItemDescription());
-        }
-        else if(commandWord.equals("back")) {
-            backRoom();
-        }
-        else if(commandWord.equals("take")) {
-            if(!command.hasSecondWord()) {
-                System.out.println("Take what?");
-            }
-            else {
-                takeItem(command.getSecondWord());
-            }
-        }
-        else if(commandWord.equals("inventory")) {
-            showInventory();
-        }
-        else if(commandWord.equals("drop")) {
-            if(!command.hasSecondWord()) {
-                System.out.println("Drop what?");
-            }
-            else {
-                dropItem(command.getSecondWord());
-            }
-        }
-        else if(commandWord.equals("examine")) {
-            if(!command.hasSecondWord()) {
-                System.out.println("Examine what?");
-            }
-            else {
-                examineItem(command.getSecondWord());
-            }
-        }
-        else if(commandWord.equals("use")) {
-            if(!command.hasSecondWord()) {
-                System.out.println("Use what?");
-            }
-            else {
-                useItem(command.getSecondWord());
-            }
-        }
-        else if (commandWord.equals("go")) {
-            goRoom(command);
-        }
-        else if (commandWord.equals("quit")) {
-            wantToQuit = quit(command);
-        }
-        // else command not recognised.
-        return wantToQuit;
+
+        return handler.execute(this, command);
     }
 
     /**
      * 执行 help 命令，在终端输出游戏帮助信息，
      * 包括游戏的简单介绍和可使用的命令列表。
      */
-    private void printHelp()
+    void printHelp()
     {
         System.out.println("You are lost. You are alone. You wander");
         System.out.println("around at the university.");
@@ -205,7 +198,7 @@ public class Game
      *
      * @param command 用户输入的移动命令
      */
-    private void goRoom(Command command)
+    void goRoom(Command command)
     {
         if(!command.hasSecondWord()) {
             // if there is no second word, we don't know where to go...
@@ -232,7 +225,7 @@ public class Game
      * 返回玩家上一次访问的房间。
      * 如果没有历史房间记录，则输出无法返回的提示。
      */
-    private void backRoom()
+    void backRoom()
     {
         if(roomHistory.empty()) {
             System.out.println("You cannot go back!");
@@ -249,7 +242,7 @@ public class Game
      *
      * @param itemName 要拾取的物品名称
      */
-    private void takeItem(String itemName)
+    void takeItem(String itemName)
     {
         Item item = currentRoom.getItem(itemName);
 
@@ -264,12 +257,29 @@ public class Game
     }
 
     /**
+     * 根据物品名称查找玩家背包中的物品。
+     *
+     * @param itemName 要查找的物品名称
+     * @return 找到的物品；如果不存在则返回 null
+     */
+    private Item findInventoryItem(String itemName)
+    {
+        for (Item item : inventory) {
+            if (item.getName().equalsIgnoreCase(itemName)) {
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * 将玩家背包中的指定物品丢弃到当前房间。
      * 如果背包中不存在该物品，则输出相应提示。
      *
      * @param itemName 要丢弃的物品名称
      */
-    private void dropItem(String itemName)
+    void dropItem(String itemName)
     {
         Item item = null;
 
@@ -295,7 +305,7 @@ public class Game
      * 如果背包为空，则输出背包为空的提示；
      * 否则输出每件物品的名称、描述和重量。
      */
-    private void showInventory()
+    void showInventory()
     {
         if(inventory.isEmpty()) {
             System.out.println("Your inventory is empty.");
@@ -317,7 +327,7 @@ public class Game
      *
      * @param itemName 要查看的物品名称
      */
-    private void examineItem(String itemName)
+    void examineItem(String itemName)
     {
         Item item = currentRoom.getItem(itemName);
 
@@ -347,17 +357,9 @@ public class Game
      *
      * @param itemName 要使用的物品名称
      */
-    private void useItem(String itemName)
+    void useItem(String itemName)
     {
-        Item item = null;
-
-        // 在背包中查找物品
-        for(Item inventoryItem : inventory) {
-            if(inventoryItem.getName().equalsIgnoreCase(itemName)) {
-                item = inventoryItem;
-                break;
-            }
-        }
+        Item item = findInventoryItem(itemName);
 
         // 如果背包中不存在该物品
         if(item == null) {
@@ -383,24 +385,6 @@ public class Game
         }
         else {
             System.out.println("You cannot use this item.");
-        }
-    }
-
-    /**
-     * 执行 quit 命令，判断用户是否要退出游戏。
-     * 如果命令包含额外参数，则提示用户重新输入。
-     *
-     * @param command 用户输入的退出命令
-     * @return 如果用户确认退出游戏，则返回 true；否则返回 false
-     */
-    private boolean quit(Command command)
-    {
-        if(command.hasSecondWord()) {
-            System.out.println("Quit what?");
-            return false;
-        }
-        else {
-            return true;  // signal that we want to quit
         }
     }
 }

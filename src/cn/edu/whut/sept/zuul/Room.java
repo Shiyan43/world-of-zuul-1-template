@@ -70,14 +70,13 @@ public class Room
      */
     private String getExitString()
     {
-        String returnString = "Exits:";
-        Set<String> keys = exits.keySet();
+        StringBuilder result = new StringBuilder("Exits:");
 
-        for(String exit : keys) {
-            returnString += " " + exit;
+        for(String exit : exits.keySet()) {
+            result.append(" ").append(exit);
         }
 
-        return returnString;
+        return result.toString();
     }
 
     /**
@@ -102,13 +101,13 @@ public class Room
     }
 
     /**
-     * 获取房间中的物品列表。
+     * 获取房间中的物品列表副本。
      *
-     * @return 房间中的物品列表
+     * @return 房间物品列表的副本
      */
     public ArrayList<Item> getItems()
     {
-        return items;
+        return new ArrayList<>(items);
     }
 
     /**
@@ -122,12 +121,13 @@ public class Room
             return "Items: none";
         }
 
-        String result = "Items: ";
+        StringBuilder result = new StringBuilder("Items: ");
+
         for(Item item : items) {
-            result += item.getName() + " ";
+            result.append(item.getName()).append(" ");
         }
 
-        return result;
+        return result.toString();
     }
 
     /**

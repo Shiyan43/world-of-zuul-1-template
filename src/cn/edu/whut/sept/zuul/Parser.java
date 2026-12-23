@@ -37,20 +37,21 @@ public class Parser
      */
     public Command getCommand()
     {
-        String inputLine;
         String word1 = null;
         String word2 = null;
 
         System.out.print("> ");
 
-        inputLine = reader.nextLine();
+        String inputLine = reader.nextLine().trim();
 
-        Scanner tokenizer = new Scanner(inputLine);
-        if(tokenizer.hasNext()) {
-            word1 = tokenizer.next();
-            if(tokenizer.hasNext()) {
-                word2 = tokenizer.next();
-            }
+        String[] words = inputLine.split("\\s+");
+
+        if(words.length > 0 && !words[0].isEmpty()) {
+            word1 = words[0];
+        }
+
+        if(words.length > 1) {
+            word2 = words[1];
         }
 
         if(commands.isCommand(word1)) {

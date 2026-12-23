@@ -24,6 +24,18 @@ public class Item
      */
     public Item(String name, String description, double weight)
     {
+        if(name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Item name cannot be empty.");
+        }
+
+        if(description == null) {
+            throw new IllegalArgumentException("Item description cannot be null.");
+        }
+
+        if(weight < 0 || Double.isNaN(weight) || Double.isInfinite(weight)) {
+            throw new IllegalArgumentException("Item weight must be a valid non-negative number.");
+        }
+
         this.name = name;
         this.description = description;
         this.weight = weight;

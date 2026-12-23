@@ -34,4 +34,15 @@ public class CommandTest {
         assertTrue(command1.hasSecondWord());
         assertFalse(command2.hasSecondWord());
     }
+
+    @Test
+    void rejectEmptyCommandWord() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Command("", "north");
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Command("   ", "north");
+        });
+    }
 }

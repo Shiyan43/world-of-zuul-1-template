@@ -20,11 +20,15 @@ public class Command
     /**
      * 创建一条游戏命令。
      *
-     * @param firstWord 命令单词
+     * @param firstWord 命令单词，可以为 null，表示未知命令
      * @param secondWord 命令的第二个单词，可以为 null
      */
     public Command(String firstWord, String secondWord)
     {
+        if(firstWord != null && firstWord.trim().isEmpty()) {
+            throw new IllegalArgumentException("Command word cannot be empty.");
+        }
+
         commandWord = firstWord;
         this.secondWord = secondWord;
     }
