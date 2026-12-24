@@ -24,8 +24,9 @@ public class Game
     /** 用于读取和解析用户输入的命令。 */
     private Parser parser;
 
-    /** 表示玩家当前所在的房间。 */
-    private Room currentRoom;
+    /** 管理玩家的位置、背包和负重。 */
+    private Player player;
+
     /** 游戏中的特殊传送房间。 */
     private Room teleporterRoom;
 
@@ -35,9 +36,6 @@ public class Game
     /** 用于保存玩家之前访问过的房间，以便执行返回操作。 */
     private Stack<Room> roomHistory;
 
-    /** 用于保存玩家拾取的所有物品。 */
-    private ArrayList<Item> inventory;
-
     /**
      * 保存命令名称与对应命令处理器之间的映射关系。
      */
@@ -45,22 +43,12 @@ public class Game
     /** 用于随机选择传送目的地。 */
     private Random random;
 
-    /**
-     * 获取当前所在的房间。
-     *
-     * @return 当前房间
-     */
     Room getCurrentRoom() {
-        return currentRoom;
+        return player.getCurrentRoom();
     }
 
-    /**
-     * 获取玩家的物品背包。
-     *
-     * @return 玩家背包
-     */
     ArrayList<Item> getInventory() {
-        return new ArrayList<>(inventory);
+        return player.getInventory();
     }
     /**
      * 创建游戏并初始化内部数据和解析器。
@@ -70,7 +58,6 @@ public class Game
         createRooms();
         parser = new Parser();
         roomHistory = new Stack<>();
-        inventory = new ArrayList<>();
         commandHandlers = new HashMap<>();
         random = new Random();
         registerCommandHandlers();
@@ -137,7 +124,7 @@ public class Game
 
         office.setExit("west", lab);
 
-        currentRoom = outside;  // start game outside
+        player = new Player(outside, 1.0);  // 玩家初始负重上限为 2.0
     }
 
     /**
@@ -171,7 +158,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        System.out.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -227,27 +214,31 @@ public class Game
         String direction = command.getSecondWord();
 
         // Try to leave current room.
-        Room nextRoom = currentRoom.getExit(direction);
+        Room nextRoom = player.getCurrentRoom().getExit(direction);
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
         else {
-            roomHistory.push(currentRoom);
-            currentRoom = nextRoom;
+            roomHistory.push(player.getCurrentRoom());
+            player.setCurrentRoom(nextRoom);
 
             // 如果进入特殊传送房间，则随机传送到一个普通房间。
-            if (currentRoom == teleporterRoom) {
-                currentRoom = teleportDestinations.get(
+            if (player.getCurrentRoom() == teleporterRoom) {
+                player.setCurrentRoom(teleportDestinations.get(
                         random.nextInt(teleportDestinations.size())
-                );
+                ));
                 System.out.println("A mysterious force transports you!");
             }
 
-            System.out.println(currentRoom.getLongDescription());
+            System.out.println(player.getCurrentRoom().getLongDescription());
         }
     }
 
+    /**
+     * 返回玩家上一次访问的房间。
+     * 如果没有历史房间记录，则输出无法返回的提示。
+     */
     /**
      * 返回玩家上一次访问的房间。
      * 如果没有历史房间记录，则输出无法返回的提示。
@@ -258,118 +249,111 @@ public class Game
             System.out.println("You cannot go back!");
         }
         else {
-            currentRoom = roomHistory.pop();
-            System.out.println(currentRoom.getLongDescription());
+            player.setCurrentRoom(roomHistory.pop());
+            System.out.println(player.getCurrentRoom().getLongDescription());
         }
     }
 
+
     /**
      * 从当前房间拾取指定物品，并将其放入玩家背包。
-     * 如果当前房间不存在该物品，则输出相应提示。
+     * 如果物品不存在或超过背包负重上限，则拒绝拾取。
      *
      * @param itemName 要拾取的物品名称
      */
     void takeItem(String itemName)
     {
-        Item item = currentRoom.getItem(itemName);
+        Item item = player.getCurrentRoom().getItem(itemName);
 
-        if(item == null) {
+        if (item == null) {
             System.out.println("There is no such item here!");
+            return;
         }
-        else {
-            inventory.add(item);
-            currentRoom.removeItem(item);
-            System.out.println("You picked up: " + item.getName());
+
+        if (!player.takeItem(item)) {
+            System.out.println("Your inventory is too heavy! Maximum weight: "
+                    + player.getMaxWeight());
+            return;
         }
+
+        player.getCurrentRoom().removeItem(item);
+        System.out.println("You picked up: " + item.getName());
+        System.out.println("Current weight: " + player.getCurrentWeight()
+                + "/" + player.getMaxWeight());
     }
 
-    /**
-     * 根据物品名称查找玩家背包中的物品。
-     *
-     * @param itemName 要查找的物品名称
-     * @return 找到的物品；如果不存在则返回 null
-     */
+
     private Item findInventoryItem(String itemName)
     {
-        for (Item item : inventory) {
-            if (item.getName().equalsIgnoreCase(itemName)) {
-                return item;
-            }
-        }
-
-        return null;
+        return player.findItem(itemName);
     }
+
 
     /**
      * 将玩家背包中的指定物品丢弃到当前房间。
-     * 如果背包中不存在该物品，则输出相应提示。
      *
      * @param itemName 要丢弃的物品名称
      */
     void dropItem(String itemName)
     {
-        Item item = null;
+        Item item = player.findItem(itemName);
 
-        for(Item currentItem : inventory) {
-            if(currentItem.getName().equalsIgnoreCase(itemName)) {
-                item = currentItem;
-                break;
-            }
-        }
-
-        if(item == null) {
+        if (item == null) {
             System.out.println("You do not have this item!");
+            return;
         }
-        else {
-            inventory.remove(item);
-            currentRoom.addItem(item);
-            System.out.println("You dropped: " + item.getName());
-        }
+
+        player.dropItem(item);
+        player.getCurrentRoom().addItem(item);
+
+        System.out.println("You dropped: " + item.getName());
+        System.out.println("Current weight: " + player.getCurrentWeight()
+                + "/" + player.getMaxWeight());
     }
 
+
+
     /**
-     * 显示玩家背包中的所有物品。
-     * 如果背包为空，则输出背包为空的提示；
-     * 否则输出每件物品的名称、描述和重量。
+     * 显示玩家背包中的所有物品以及当前负重。
      */
     void showInventory()
     {
-        if(inventory.isEmpty()) {
+        ArrayList<Item> inventory = player.getInventory();
+
+        if (inventory.isEmpty()) {
             System.out.println("Your inventory is empty.");
         }
         else {
             System.out.println("Your inventory:");
 
-            for(Item item : inventory) {
+            for (Item item : inventory) {
                 System.out.println("- " + item.getName()
                         + ": " + item.getDescription()
                         + " (Weight: " + item.getWeight() + ")");
             }
         }
+
+        System.out.println("Total weight: " + player.getCurrentWeight()
+                + "/" + player.getMaxWeight());
     }
+
 
     /**
      * 查看指定物品的详细信息。
-     * 可以查看当前房间或背包中的物品。
+     * 可以查看当前房间或玩家背包中的物品。
      *
      * @param itemName 要查看的物品名称
      */
     void examineItem(String itemName)
     {
-        Item item = currentRoom.getItem(itemName);
+        Item item = player.getCurrentRoom().getItem(itemName);
 
-        // 如果当前房间没有该物品，则继续在背包中查找
-        if(item == null) {
-            for(Item inventoryItem : inventory) {
-                if(inventoryItem.getName().equalsIgnoreCase(itemName)) {
-                    item = inventoryItem;
-                    break;
-                }
-            }
+        // 如果当前房间没有该物品，则在玩家背包中查找
+        if (item == null) {
+            item = player.findItem(itemName);
         }
 
-        // 输出物品详细信息
-        if(item == null) {
+        if (item == null) {
             System.out.println("You cannot find that item!");
         }
         else {
