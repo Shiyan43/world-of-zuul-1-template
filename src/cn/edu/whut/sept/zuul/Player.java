@@ -94,6 +94,20 @@ public class Player {
     }
 
     /**
+     * 增加玩家的最大负重。
+     *
+     * @param additionalWeight 增加的负重量
+     */
+    public void increaseMaxWeight(double additionalWeight) {
+        if (!Double.isFinite(additionalWeight) || additionalWeight <= 0) {
+            throw new IllegalArgumentException(
+                    "Additional weight must be finite and positive.");
+        }
+
+        maxWeight += additionalWeight;
+    }
+
+    /**
      * 尝试将物品放入背包。
      *
      * @param item 要拾取的物品

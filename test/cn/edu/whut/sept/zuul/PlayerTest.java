@@ -75,4 +75,26 @@ class PlayerTest {
         assertEquals(0.5, player.getCurrentWeight());
         assertEquals(1, player.getInventory().size());
     }
+
+    @Test
+    void increaseMaxWeight() {
+        Room room = new Room("laboratory");
+        Player player = new Player(room, 1.0);
+
+        player.increaseMaxWeight(1.0);
+
+        assertEquals(2.0, player.getMaxWeight());
+    }
+
+    @Test
+    void rejectInvalidWeightIncrease() {
+        Room room = new Room("laboratory");
+        Player player = new Player(room, 1.0);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> player.increaseMaxWeight(0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> player.increaseMaxWeight(-1));
+    }
 }

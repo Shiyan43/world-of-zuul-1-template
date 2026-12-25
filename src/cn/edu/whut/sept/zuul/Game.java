@@ -77,6 +77,8 @@ public class Game
         commandHandlers.put("drop", new DropHandler());
         commandHandlers.put("examine", new ExamineHandler());
         commandHandlers.put("use", new UseHandler());
+        commandHandlers.put("items", new ItemsHandler());
+        commandHandlers.put("eat", new EatHandler());
     }
 
     /**
@@ -89,6 +91,11 @@ public class Game
 
         // create the rooms
         outside = new Room("outside the main entrance of the university");
+        outside.addItem(new Item(
+                "cookie",
+                "A magical cookie that increases your maximum carrying weight.",
+                0.1
+        ));
         theater = new Room("in a lecture theater");
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
@@ -397,5 +404,39 @@ public class Game
         else {
             System.out.println("You cannot use this item.");
         }
+    }
+
+    /**
+     * 吃掉魔法饼干，增加玩家的最大负重。
+     *
+     * @param itemName 要吃的物品名称
+     */
+    void eatItem(String itemName) {
+        if (itemName == null) {
+            System.out.println("Eat what?");
+            return;
+        }
+
+        if (!itemName.equalsIgnoreCase("cookie")) {
+            System.out.println("You cannot eat this item.");
+            return;
+        }
+
+        Item cookie = player.findItem(itemName);
+
+        if (cookie == null) {
+            System.out.println("You do not have a cookie to eat!");
+            return;
+        }
+
+        // 吃掉饼干，从背包中移除
+        player.dropItem(cookie);
+
+        // 最大负重增加 1.0
+        player.increaseMaxWeight(1.0);
+
+        System.out.println("You ate the magic cookie!");
+        System.out.println("Maximum weight increased to "
+                + player.getMaxWeight() + ".");
     }
 }
