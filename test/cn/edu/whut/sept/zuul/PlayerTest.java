@@ -97,4 +97,14 @@ class PlayerTest {
         assertThrows(IllegalArgumentException.class,
                 () -> player.increaseMaxWeight(-1));
     }
+
+    @Test
+    void createPlayerWithName() {
+        Room room = new Room("outside the university");
+        Player player = new Player("Alice", room, 2.0);
+
+        assertEquals("Alice", player.getName());
+        assertEquals(room, player.getCurrentRoom());
+        assertEquals(2.0, player.getMaxWeight());
+    }
 }

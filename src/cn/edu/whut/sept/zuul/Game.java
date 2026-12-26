@@ -301,8 +301,39 @@ public class Game
      *
      * @param itemName 要丢弃的物品名称
      */
-    void dropItem(String itemName)
-    {
+
+    /**
+     * 将指定物品或全部物品从背包放回当前房间。
+     *
+     * @param itemName 物品名称，输入 all 表示丢弃全部物品
+     */
+    void dropItem(String itemName) {
+
+        // 输入 all 时，丢弃背包中的全部物品
+        if ("all".equalsIgnoreCase(itemName)) {
+
+            ArrayList<Item> inventory = player.getInventory();
+
+            if (inventory.isEmpty()) {
+                System.out.println("Your inventory is empty!");
+                return;
+            }
+
+            for (Item item : inventory) {
+                player.dropItem(item);
+                player.getCurrentRoom().addItem(item);
+                System.out.println("You dropped: " + item.getName());
+            }
+
+            System.out.println("All items have been dropped.");
+            System.out.println("Current weight: "
+                    + player.getCurrentWeight()
+                    + "/" + player.getMaxWeight());
+
+            return;
+        }
+
+        // 原有的指定物品丢弃功能
         Item item = player.findItem(itemName);
 
         if (item == null) {
@@ -314,9 +345,11 @@ public class Game
         player.getCurrentRoom().addItem(item);
 
         System.out.println("You dropped: " + item.getName());
-        System.out.println("Current weight: " + player.getCurrentWeight()
+        System.out.println("Current weight: "
+                + player.getCurrentWeight()
                 + "/" + player.getMaxWeight());
     }
+
 
 
 

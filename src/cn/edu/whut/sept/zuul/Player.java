@@ -2,15 +2,17 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 表示游戏中的玩家。
- * 负责管理玩家当前所在的房间、背包物品以及背包负重。
+ * 负责管理玩家姓名、当前所在的房间、背包物品以及背包负重。
  *
  * @version 1.0
  */
 public class Player {
+
+    /** 玩家姓名。 */
+    private String name;
 
     /** 玩家当前所在的房间。 */
     private Room currentRoom;
@@ -22,22 +24,47 @@ public class Player {
     private double maxWeight;
 
     /**
-     * 创建玩家。
+     * 创建默认名称的玩家。
      *
      * @param startRoom 玩家初始所在房间
      * @param maxWeight 背包最大负重
      */
     public Player(Room startRoom, double maxWeight) {
+        this("Player", startRoom, maxWeight);
+    }
+
+    /**
+     * 创建指定名称的玩家。
+     *
+     * @param name 玩家姓名
+     * @param startRoom 玩家初始所在房间
+     * @param maxWeight 背包最大负重
+     */
+    public Player(String name, Room startRoom, double maxWeight) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Player name cannot be empty.");
+        }
         if (startRoom == null) {
             throw new IllegalArgumentException("Start room cannot be null.");
         }
         if (!Double.isFinite(maxWeight) || maxWeight < 0) {
-            throw new IllegalArgumentException("Maximum weight must be finite and non-negative.");
+            throw new IllegalArgumentException(
+                    "Maximum weight must be finite and non-negative.");
         }
 
+        this.name = name.trim();
         this.currentRoom = startRoom;
         this.maxWeight = maxWeight;
         this.inventory = new ArrayList<>();
+    }
+
+    /**
+     * 获取玩家姓名。
+     *
+     * @return 玩家姓名
+     */
+    public String getName() {
+        return name;
     }
 
     /**

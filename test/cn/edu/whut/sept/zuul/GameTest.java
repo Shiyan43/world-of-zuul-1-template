@@ -39,4 +39,27 @@ public class GameTest {
                 game.getCurrentRoom().getShortDescription()
         );
     }
+
+    @Test
+    void dropAllItemsReturnsEverythingToRoom() {
+        Game game = new Game();
+
+        // 拾取初始房间中的两个物品
+        game.takeItem("cookie");
+        game.takeItem("map");
+
+        // 确认两个物品都已进入背包
+        assertEquals(2, game.getInventory().size());
+
+        // 执行全部丢弃
+        game.dropItem("all");
+
+        // 确认背包已经清空
+        assertTrue(game.getInventory().isEmpty());
+        assertTrue(game.getInventory().isEmpty());
+
+        // 确认两个物品都回到了当前房间
+        assertNotNull(game.getCurrentRoom().getItem("cookie"));
+        assertNotNull(game.getCurrentRoom().getItem("map"));
+    }
 }
