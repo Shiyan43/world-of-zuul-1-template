@@ -17,4 +17,10 @@ public class GoHandler implements CommandHandler {
         game.goRoom(command);
         return false;
     }
+
+    /**
+     * 创建 GoHandler 对象。
+     */
+    public GoHandler() {
+    }
 }

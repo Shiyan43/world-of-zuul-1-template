@@ -18,4 +18,10 @@ public class LookHandler implements CommandHandler {
         System.out.println(game.getCurrentRoom().getItemDescription());
         return false;
     }
+
+    /**
+     * 创建 LookHandler 对象。
+     */
+    public LookHandler() {
+    }
 }

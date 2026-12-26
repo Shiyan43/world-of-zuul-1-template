@@ -8,7 +8,6 @@ import java.util.List;
  * 表示游戏中的玩家。
  * 负责管理玩家当前所在的房间、背包物品以及背包负重。
  *
- * @author
  * @version 1.0
  */
 public class Player {

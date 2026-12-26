@@ -6,7 +6,6 @@ import java.util.ArrayList;
 /**
  * 处理 items 命令，同时显示当前房间和玩家背包中的物品。
  *
- * @author
  * @version 1.0
  */
 public class ItemsHandler implements CommandHandler {
@@ -61,5 +60,11 @@ public class ItemsHandler implements CommandHandler {
                 + inventoryTotalWeight);
 
         return false;
+    }
+
+    /**
+     * 创建 ItemsHandler 对象。
+     */
+    public ItemsHandler() {
     }
 }

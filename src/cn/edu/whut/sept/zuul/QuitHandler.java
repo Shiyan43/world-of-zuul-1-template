@@ -21,4 +21,10 @@ public class QuitHandler implements CommandHandler {
         }
         return true;
     }
+
+    /**
+     * 创建 QuitHandler 对象。
+     */
+    public QuitHandler() {
+    }
 }

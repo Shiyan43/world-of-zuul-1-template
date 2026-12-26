@@ -22,4 +22,10 @@ public class DropHandler implements CommandHandler {
 
         return false;
     }
+
+    /**
+     * 创建 DropHandler 对象。
+     */
+    public DropHandler() {
+    }
 }

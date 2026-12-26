@@ -17,4 +17,10 @@ public class HelpHandler implements CommandHandler {
         game.printHelp();
         return false;
     }
+
+    /**
+     * 创建 HelpHandler 对象。
+     */
+    public HelpHandler() {
+    }
 }

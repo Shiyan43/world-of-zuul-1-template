@@ -22,4 +22,10 @@ public class ExamineHandler implements CommandHandler {
 
         return false;
     }
+
+    /**
+     * 创建 ExamineHandler 对象。
+     */
+    public ExamineHandler() {
+    }
 }

@@ -22,4 +22,10 @@ public class TakeHandler implements CommandHandler {
 
         return false;
     }
+
+    /**
+     * 创建 TakeHandler 对象。
+     */
+    public TakeHandler() {
+    }
 }

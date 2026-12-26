@@ -22,4 +22,10 @@ public class UseHandler implements CommandHandler {
 
         return false;
     }
+
+    /**
+     * 创建 UseHandler 对象。
+     */
+    public UseHandler() {
+    }
 }

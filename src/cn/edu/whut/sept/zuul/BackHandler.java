@@ -17,4 +17,10 @@ public class BackHandler implements CommandHandler {
         game.backRoom();
         return false;
     }
+
+    /**
+     * 创建 BackHandler 对象。
+     */
+    public BackHandler() {
+    }
 }

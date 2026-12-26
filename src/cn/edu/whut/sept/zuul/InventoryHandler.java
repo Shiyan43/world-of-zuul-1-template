@@ -18,4 +18,11 @@ public class InventoryHandler implements CommandHandler {
         game.showInventory();
         return false;
     }
+
+
+    /**
+     * 创建 InventoryHandler 对象。
+     */
+    public InventoryHandler() {
+    }
 }
