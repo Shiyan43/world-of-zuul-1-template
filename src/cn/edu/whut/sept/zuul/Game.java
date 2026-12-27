@@ -43,12 +43,52 @@ public class Game
     /** 用于随机选择传送目的地。 */
     private Random random;
 
-    Room getCurrentRoom() {
+    /**
+     * 获取玩家当前所在的房间。
+     *
+     * @return 当前房间
+     */
+    public Room getCurrentRoom() {
         return player.getCurrentRoom();
     }
 
-    ArrayList<Item> getInventory() {
-        return player.getInventory();
+    /**
+     * 获取玩家背包中的物品。
+     *
+     * @return 背包物品列表的副本
+     */
+    public ArrayList<Item> getInventory() {
+        return new ArrayList<>(player.getInventory());
+    }
+
+    /**
+     * 获取玩家当前负重。
+     *
+     * @return 当前负重
+     */
+    public double getCurrentWeight() {
+        return player.getCurrentWeight();
+    }
+
+    /**
+     * 获取玩家最大负重。
+     *
+     * @return 最大负重
+     */
+    public double getMaxWeight() {
+        return player.getMaxWeight();
+    }
+
+    /**
+     * 执行指定游戏命令，供图形界面调用。
+     *
+     * @param commandWord 命令名称
+     * @param secondWord 命令参数
+     * @return 是否请求退出游戏
+     */
+    public boolean executeCommand(String commandWord, String secondWord) {
+        Command command = new Command(commandWord, secondWord);
+        return processCommand(command);
     }
     /**
      * 创建游戏并初始化内部数据和解析器。
